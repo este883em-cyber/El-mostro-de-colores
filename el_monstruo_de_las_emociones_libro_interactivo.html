@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Monstruo de las Emociones - Cuento Interactivo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (títulos amigables) y Nunito (lectura infantil) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos personalizados para estética de cuento infantil y texturas de papel */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at top left, #fef3c7 0%, #fde68a 35%, #fbcfe8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .font-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Textura sutil de papel de acuarela */
+        .paper-texture {
+            background-color: #fffdf9;
+            background-image: 
+                radial-gradient(rgba(214, 198, 178, 0.25) 1px, transparent 0),
+                radial-gradient(rgba(214, 198, 178, 0.15) 1px, transparent 0);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+            box-shadow: 
+                0 20px 45px -10px rgba(92, 64, 51, 0.25),
+                0 0 0 1px rgba(214, 198, 178, 0.5),
+                inset 0 0 40px rgba(253, 244, 227, 0.9);
+        }
+
+        /* Lomo central decorativo del libro en pantallas grandes */
+        @media (min-width: 768px) {
+            .book-spine {
+                background: linear-gradient(90deg, 
+                    rgba(0,0,0,0) 0%, 
+                    rgba(139, 108, 82, 0.06) 46%, 
+                    rgba(139, 108, 82, 0.18) 50%, 
+                    rgba(139, 108, 82, 0.06) 54%, 
+                    rgba(0,0,0,0) 100%);
+            }
+        }
+
+        /* Animaciones suaves para los personajes */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1.5deg); }
+        }
+
+        @keyframes jumpHappy {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            30% { transform: translateY(-16px) scaleY(1.04); }
+            50% { transform: translateY(0) scaleY(0.95); }
+            70% { transform: translateY(-8px) scaleY(1.02); }
+        }
+
+        @keyframes shiverFear {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2.5px); }
+            75% { transform: translateX(2.5px); }
+        }
+
+        @keyframes pulseTalk {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.035); }
+        }
+
+        @keyframes pageEnterRight {
+            0% { opacity: 0; transform: translateX(25px) scale(0.98); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes pageEnterLeft {
+            0% { opacity: 0; transform: translateX(-25px) scale(0.98); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        .anim-float { animation: floatSlow 3.8s ease-in-out infinite; }
+        .anim-jump { animation: jumpHappy 2.2s ease-in-out infinite; }
+        .anim-shiver { animation: shiverFear 0.25s ease-in-out infinite; }
+        .speaking-active { animation: pulseTalk 1.2s ease-in-out infinite; }
+        
+        .page-transition-next { animation: pageEnterRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .page-transition-prev { animation: pageEnterLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        /* Estilo de texto resaltado al narrar */
+        .reading-highlight {
+            background: linear-gradient(120deg, rgba(254, 240, 138, 0.7) 0%, rgba(253, 224, 71, 0.5) 100%);
+            border-radius: 1rem;
+            box-shadow: 0 4px 15px rgba(250, 204, 21, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        /* Botones táctiles 3D amigables para niños */
+        .kid-btn {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+        }
+        .kid-btn:active {
+            transform: translateY(3px) scale(0.97);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-5 md:p-6">
+
+    <!-- Barra Superior Minimalista (Controles de Audio y Lectura Automática) -->
+    <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-2 mb-3 z-10">
+        <!-- Botón Inicio rápido -->
+        <button id="btn-home" onclick="goToPage(0)" class="kid-btn flex items-center gap-2 bg-white/90 hover:bg-white text-amber-900 font-bold px-4 py-2 rounded-full shadow-md border-2 border-amber-200 text-sm sm:text-base">
+            <span class="text-xl">🏠</span>
+            <span class="hidden sm:inline">Portada</span>
+        </button>
+
+        <!-- Controles amigables de sonido y lectura automática -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Interruptor de Lectura Automática -->
+            <label for="auto-read-toggle" class="cursor-pointer flex items-center gap-2 bg-white/90 hover:bg-white px-3.5 py-2 rounded-full shadow-md border-2 border-purple-200 text-purple-900 font-bold text-xs sm:text-sm">
+                <input type="checkbox" id="auto-read-toggle" class="w-4 h-4 accent-purple-600 rounded cursor-pointer">
+                <span>🗣️ Lectura automática</span>
+            </label>
+
+            <!-- Botón de efectos de sonido -->
+            <button id="btn-sfx" onclick="toggleSfx()" title="Activar o silenciar sonidos mágicos" class="kid-btn bg-white/90 hover:bg-white text-amber-800 font-bold p-2 px-3.5 rounded-full shadow-md border-2 border-amber-200 text-sm sm:text-base flex items-center gap-1.5">
+                <span id="sfx-icon">🔔</span>
+                <span class="hidden md:inline" id="sfx-label">Sonidos: Sí</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal del Libro Ilustrado -->
+    <main id="book-container" class="w-full max-w-5xl flex-grow flex items-center justify-center my-1">
+        <div id="book-page" class="paper-texture relative w-full rounded-[2rem] sm:rounded-[2.5rem] border-4 border-amber-200/80 overflow-hidden min-h-[540px] sm:min-h-[580px] flex flex-col justify-between transition-colors duration-500">
+            
+            <!-- Lomo central visual en vista de doble página (Desktop) -->
+            <div class="book-spine pointer-events-none absolute inset-0 z-10 hidden md:block"></div>
+
+            <!-- Contenido dinámico de cada página -->
+            <div id="page-content" class="relative z-20 flex-grow flex flex-col p-5 sm:p-8 md:p-10">
+                <!-- Se renderiza dinámicamente con JS -->
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Barra Inferior de Navegación (Pasar páginas) -->
+    <footer id="book-nav" class="w-full max-w-5xl flex items-center justify-between gap-3 mt-3 z-10">
+        <!-- Botón Anterior -->
+        <button id="btn-prev" onclick="prevPage()" class="kid-btn flex items-center justify-center gap-2 bg-white hover:bg-amber-50 disabled:opacity-40 disabled:pointer-events-none text-amber-950 font-title font-bold text-base sm:text-xl px-5 sm:px-7 py-3 sm:py-3.5 rounded-full shadow-lg border-b-4 border-amber-300">
+            <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Anterior</span>
+        </button>
+
+        <!-- Indicador visual de páginas (Puntos + Texto) -->
+        <div class="flex flex-col items-center">
+            <span id="page-indicator" class="font-title font-bold text-amber-950 bg-white/85 px-4 py-1 rounded-full text-sm sm:text-base shadow-sm border border-amber-200">
+                Portada
+            </span>
+            <div id="page-dots" class="hidden sm:flex items-center gap-1.5 mt-1.5">
+                <!-- Puntos indicadores generados por JS -->
+            </div>
+        </div>
+
+        <!-- Botón Siguiente -->
+        <button id="btn-next" onclick="nextPage()" class="kid-btn flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 disabled:opacity-40 disabled:pointer-events-none text-amber-950 font-title font-bold text-base sm:text-xl px-5 sm:px-7 py-3 sm:py-3.5 rounded-full shadow-lg border-b-4 border-amber-600">
+            <span id="btn-next-text">Siguiente</span>
+            <svg class="w-6 h-6 text-amber-950" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+    </footer>
+
+    <script>
+        /* =========================================================================
+           1. MOTOR DE AUDIO Y EFECTOS DE SONIDO (Web Audio API & SpeechSynthesis)
+           ========================================================================= */
+        let sfxEnabled = true;
+        let isSpeaking = false;
+        let currentPage = 0;
+        let selectedVoice = null;
+        let audioCtx = null;
+
+        // Inicializar contexto de audio tras la primera interacción
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Sonido suave de pasar página de papel
+        function playPageTurnSound() {
+            if (!sfxEnabled) return;
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+                const duration = 0.25;
+                const bufferSize = audioCtx.sampleRate * duration;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                for (let i = 0; i < bufferSize; i++) {
+                    const env = Math.sin((i / bufferSize) * Math.PI);
+                    data[i] = (Math.random() * 2 - 1) * env * 0.15;
+                }
+
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(600, audioCtx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(1400, audioCtx.currentTime + duration);
+                filter.Q.value = 1.5;
+
+                noise.connect(filter);
+                filter.connect(audioCtx.destination);
+                noise.start();
+            } catch (e) {
+                // Ignorar si el navegador bloquea audio antes de interactuar
+            }
+        }
+
+        // Campanita mágica tierna al tocar al Monstruito o los frascos
+        function playMagicChime(freq = 523.25) {
+            if (!sfxEnabled) return;
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.18);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.45);
+            } catch (e) {}
+        }
+
+        function toggleSfx() {
+            sfxEnabled = !sfxEnabled;
+            document.getElementById('sfx-icon').textContent = sfxEnabled ? '🔔' : '🔕';
+            document.getElementById('sfx-label').textContent = sfxEnabled ? 'Sonidos: Sí' : 'Sonidos: No';
+            if (sfxEnabled) playMagicChime(659.25);
+        }
+
+        // Cargar voces en español cálidas para niños
+        function loadSpanishVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices.length) return;
+
+            // Priorizar voces naturales en español (es-ES, es-MX, es-US, etc.)
+            const spanishVoices = voices.filter(v => v.lang.toLowerCase().startsWith('es'));
+            if (spanishVoices.length > 0) {
+                // Buscar voces femeninas / cálidas comunes (Paulina, Monica, Helena, Sabina, Google español)
+                selectedVoice = spanishVoices.find(v => 
+                    /paulina|monica|mónica|helena|sabina|laura|sofia|sofía|google español/i.test(v.name)
+                ) || spanishVoices[0];
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            loadSpanishVoices();
+            window.speechSynthesis.onvoiceschanged = loadSpanishVoices;
+        }
+
+        // Detener lectura en voz alta
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            updateSpeakButtonUI();
+        }
+
+        // Leer texto de la página actual en voz alta
+        function toggleSpeakPage() {
+            initAudioContext();
+            if (isSpeaking) {
+                stopSpeaking();
+                return;
+            }
+
+            const pageData = storyPages[currentPage];
+            if (!pageData || !pageData.speechText) return;
+
+            if (!('speechSynthesis' in window)) {
+                showToast("Tu navegador no soporta lectura en voz alta.");
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(pageData.speechText);
+            utterance.lang = selectedVoice ? selectedVoice.lang : 'es-ES';
+            if (selectedVoice) utterance.voice = selectedVoice;
+            utterance.rate = 0.88; // Ritmo pausado y claro para niños
+            utterance.pitch = 1.12; // Tono cálido y amigable
+
+            utterance.onstart = () => {
+                isSpeaking = true;
+                updateSpeakButtonUI();
+            };
+
+            utterance.onend = () => {
+                isSpeaking = false;
+                updateSpeakButtonUI();
+            };
+
+            utterance.onerror = () => {
+                isSpeaking = false;
+                updateSpeakButtonUI();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function updateSpeakButtonUI() {
+            const btn = document.getElementById('btn-speak');
+            const textBox = document.getElementById('story-text-box');
+            const monsterSvg = document.getElementById('monster-character');
+
+            if (btn) {
+                if (isSpeaking) {
+                    btn.innerHTML = `<span class="text-2xl">⏹️</span> <span>Detener lectura</span>`;
+                    btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400', 'border-emerald-700');
+                    btn.classList.add('bg-rose-500', 'hover:bg-rose-400', 'border-rose-700');
+                } else {
+                    btn.innerHTML = `<span class="text-2xl">🔊</span> <span>Escuchar página</span>`;
+                    btn.classList.remove('bg-rose-500', 'hover:bg-rose-400', 'border-rose-700');
+                    btn.classList.add('bg-emerald-500', 'hover:bg-emerald-400', 'border-emerald-700');
+                }
+            }
+
+            if (textBox) {
+                if (isSpeaking) textBox.classList.add('reading-highlight');
+                else textBox.classList.remove('reading-highlight');
+            }
+
+            if (monsterSvg) {
+                if (isSpeaking) monsterSvg.classList.add('speaking-active');
+                else monsterSvg.classList.remove('speaking-active');
+            }
+        }
+
+        /* =========================================================================
+           2. ILUSTRACIONES SVG VECTORIALES ORIGINALES Y TIERNAS DEL MONSTRUITO
+           ========================================================================= */
+        
+        // Función auxiliar para dibujar el cuerpo peludo y tierno del Monstruito en SVG
+        function getMonsterSVG(emotion) {
+            // Paletas de colores suaves estilo pastel/acuarela por emoción
+            const palettes = {
+                cover: { body: '#fbbf24', belly: '#fef08a', cheek: '#f472b6', stroke: '#78350f', eyeType: 'happy' },
+                confused: { body: '#d8b4fe', belly: '#fde047', cheek: '#93c5fd', stroke: '#4c1d95', eyeType: 'confused' },
+                joy: { body: '#facc15', belly: '#fef9c3', cheek: '#fb923c', stroke: '#854d0e', eyeType: 'joy' },
+                sadness: { body: '#60a5fa', belly: '#dbeafe', cheek: '#3b82f6', stroke: '#1e3a8a', eyeType: 'sad' },
+                anger: { body: '#f87171', belly: '#fecaca', cheek: '#dc2626', stroke: '#7f1d1d', eyeType: 'angry' },
+                fear: { body: '#475569', belly: '#94a3b8', cheek: '#64748b', stroke: '#0f172a', eyeType: 'fear' },
+                calm: { body: '#4ade80', belly: '#dcfce7', cheek: '#86efac', stroke: '#14532d', eyeType: 'calm' },
+                love: { body: '#f472b6', belly: '#fce7f3', cheek: '#ec4899', stroke: '#831843', eyeType: 'love' }
+            };
+
+            const p = palettes[emotion] || palettes.joy;
+
+            // Expresiones faciales detalladas según emoción
+            let eyesAndMouth = '';
+            if (p.eyeType === 'happy' || p.eyeType === 'joy') {
+                eyesAndMouth = `
+                    <!-- Ojos brillantes felices -->
+                    <circle cx="172" cy="175" r="16" fill="#ffffff" stroke="${p.stroke}" stroke-width="3.5"/>
+                    <circle cx="228" cy="175" r="16" fill="#ffffff" stroke="${p.stroke}" stroke-width="3.5"/>
+                    <circle cx="174" cy="173" r="9" fill="#1e293b"/>
+                    <circle cx="230" cy="173" r="9" fill="#1e293b"/>
+                    <circle cx="177" cy="169" r="3.5" fill="#ffffff"/>
+                    <circle cx="233" cy="169" r="3.5" fill="#ffffff"/>
+                    <!-- Cejas alegres -->
+                    <path d="M156 152 Q172 142 186 152" fill="none" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M214 152 Q228 142 244 152" fill="none" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Gran sonrisa -->
+                    <path d="M174 208 Q200 236 226 208 Z" fill="#f43f5e" stroke="${p.stroke}" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M186 220 Q200 228 214 220" fill="#fda4af"/>
+                `;
+            } else if (p.eyeType === 'confused') {
+                eyesAndMouth = `
+                    <!-- Ojos de duda (uno más grande y otro bizquito) -->
+                    <circle cx="172" cy="176" r="17" fill="#ffffff" stroke="${p.stroke}" stroke-width="3.5"/>
+                    <circle cx="228" cy="176" r="14" fill="#ffffff" stroke="${p.stroke}" stroke-width="3.5"/>
+                    <circle cx="176" cy="174" r="8" fill="#1e293b"/>
+                    <circle cx="224" cy="179" r="7" fill="#1e293b"/>
+                    <circle cx="178" cy="171" r="3" fill="#ffffff"/>
+                    <circle cx="226" cy="176" r="2.5" fill="#ffffff"/>
+                    <!-- Cejas desiguales -->
+                    <path d="M155 150 Q172 142 186 154" fill="none" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M214 158 Q228 152 243 146" fill="none" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Boca ondulada de confusión -->
+                    <path d="M178 214 Q190 206 200 214 Q210 222 222 212" fill="none" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+                `;
+            } else if (p.eyeType === 'sad') {
+                eyesAndMouth = `
+                    <!-- Ojos tiernos llorosos -->
+                    <circle cx="172" cy="180" r="15" fill="#ffffff" stroke="${p.stroke}" stroke-width="3.5"/>
+                    <circle cx="228" cy="180" r="15" fill="#ffffff" stroke="${p.stroke}" stroke-width="3.5"/>
+                    <circle cx="172" cy="183" r="8.5" fill="#1e293b"/>
+                    <circle cx="228" cy="183" r="8.5" fill="#1e293b"/>
+                    <circle cx="175" cy="179" r="3.5" fill="#ffffff"/>
+                    <circle cx="231" cy="179" r="3.5" fill="#ffffff"/>
+                    <!-- Lagrimitas -->
+                    <path d="M157 192 Q151 204 157 209 Q163 204 157 192 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                    <path d="M243 192 Q237 204 243 209 Q249 204 243 192 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                    <!-- Cejas tristes -->
+                    <path d="M155 162 Q170 156 186 150" fill="none" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M214 150 Q230 156 245 162" fill="none" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Boquita triste -->
+                    <path d="M180 220 Q200 206 220 220" fill="none" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+                `;
+            } else if (p.eyeType === 'angry') {
+                eyesAndMouth = `
+                    <!-- Ojos intensos -->
+                    <circle cx="172" cy="178" r="15" fill="#ffffff" stroke="${p.stroke}" stroke-width="3.5"/>
+                    <circle cx="228" cy="178" r="15" fill="#ffffff" stroke="${p.stroke}" stroke-width="3.5"/>
+                    <circle cx="174" cy="178" r="8" fill="#1e293b"/>
+                    <circle cx="226" cy="178" r="8" fill="#1e293b"/>
+                    <!-- Cejas muy fruncidas -->
+                    <path d="M154 152 L188 166" fill="none" stroke="${p.stroke}" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M246 152 L212 166" fill="none" stroke="${p.stroke}" stroke-width="5.5" stroke-linecap="round"/>
+                    <!-- Boca gruñona -->
+                    <path d="M175 218 Q200 202 225 218" fill="none" stroke="${p.stroke}" stroke-width="4.5" stroke-linecap="round"/>
+                    <!-- Colmillitos tiernos -->
+                    <polygon points="183,214 188,206 193,213" fill="#ffffff" stroke="${p.stroke}" stroke-width="2"/>
+                    <polygon points="207,213 212,206 217,214" fill="#ffffff" stroke="${p.stroke}" stroke-width="2"/>
+                `;
+            } else if (p.eyeType === 'fear') {
+                eyesAndMouth = `
+                    <!-- Ojos muy abiertos asustados -->
+                    <circle cx="172" cy="176" r="18" fill="#ffffff" stroke="${p.stroke}" stroke-width="3.5"/>
+                    <circle cx="228" cy="176" r="18" fill="#ffffff" stroke="${p.stroke}" stroke-width="3.5"/>
+                    <circle cx="172" cy="176" r="6" fill="#1e293b"/>
+                    <circle cx="228" cy="176" r="6" fill="#1e293b"/>
+                    <!-- Cejas temblorosas -->
+                    <path d="M154 152 Q170 144 185 150" fill="none" stroke="${p.stroke}" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M215 150 Q230 144 246 152" fill="none" stroke="${p.stroke}" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Boquita temblando -->
+                    <ellipse cx="200" cy="215" rx="14" ry="9" fill="#334155" stroke="${p.stroke}" stroke-width="3.5"/>
+                `;
+            } else if (p.eyeType === 'calm') {
+                eyesAndMouth = `
+                    <!-- Ojos cerrados en paz -->
+                    <path d="M156 178 Q172 190 188 178" fill="none" stroke="${p.stroke}" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M212 178 Q228 190 244 178" fill="none" stroke="${p.stroke}" stroke-width="4.5" stroke-linecap="round"/>
+                    <!-- Cejas suaves -->
+                    <path d="M158 160 Q172 154 186 160" fill="none" stroke="${p.stroke}" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M214 160 Q228 154 242 160" fill="none" stroke="${p.stroke}" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Sonrisa serena -->
+                    <path d="M182 210 Q200 222 218 210" fill="none" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+                `;
+            } else if (p.eyeType === 'love') {
+                eyesAndMouth = `
+                    <!-- Ojos de corazones -->
+                    <path d="M172 186 C172 186 154 174 154 164 C154 158 160 154 165 154 C169 154 172 157 172 160 C172 157 175 154 179 154 C184 154 190 158 190 164 C190 174 172 186 172 186 Z" fill="#e11d48" stroke="${p.stroke}" stroke-width="2.5"/>
+                    <path d="M228 186 C228 186 210 174 210 164 C210 158 216 154 221 154 C225 154 228 157 228 160 C228 157 231 154 235 154 C240 154 246 158 246 164 C246 174 228 186 228 186 Z" fill="#e11d48" stroke="${p.stroke}" stroke-width="2.5"/>
+                    <!-- Sonrisa enamorada -->
+                    <path d="M178 210 Q200 230 222 210" fill="none" stroke="${p.stroke}" stroke-width="4.5" stroke-linecap="round"/>
+                `;
+            }
+
+            // Decoraciones de fondo y detalles específicos por escena
+            let sceneDecorations = '';
+            let monsterPoseClass = 'anim-float';
+
+            if (emotion === 'cover') {
+                sceneDecorations = `
+                    <!-- Destellos y confeti suave -->
+                    <circle cx="70" cy="70" r="10" fill="#facc15" opacity="0.8"/>
+                    <circle cx="330" cy="65" r="12" fill="#60a5fa" opacity="0.8"/>
+                    <circle cx="55" cy="240" r="9" fill="#4ade80" opacity="0.8"/>
+                    <circle cx="345" cy="230" r="11" fill="#f472b6" opacity="0.8"/>
+                    <path d="M95 45 L100 58 L113 63 L100 68 L95 81 L90 68 L77 63 L90 58 Z" fill="#fbbf24"/>
+                    <path d="M305 110 L309 119 L318 123 L309 127 L305 136 L301 127 L292 123 L301 119 Z" fill="#f472b6"/>
+                    <!-- Frasquitos de colores en la base -->
+                    <g transform="translate(45, 295)">
+                        <rect x="0" y="10" width="34" height="45" rx="8" fill="#fef08a" stroke="#854d0e" stroke-width="2.5"/>
+                        <rect x="6" y="3" width="22" height="8" rx="3" fill="#d97706" stroke="#854d0e" stroke-width="2"/>
+                        <circle cx="17" cy="34" r="9" fill="#facc15"/>
+                    </g>
+                    <g transform="translate(92, 305)">
+                        <rect x="0" y="10" width="32" height="40" rx="8" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5"/>
+                        <rect x="5" y="3" width="22" height="8" rx="3" fill="#d97706" stroke="#1e3a8a" stroke-width="2"/>
+                        <circle cx="16" cy="31" r="8" fill="#60a5fa"/>
+                    </g>
+                    <g transform="translate(275, 305)">
+                        <rect x="0" y="10" width="32" height="40" rx="8" fill="#dcfce7" stroke="#14532d" stroke-width="2.5"/>
+                        <rect x="5" y="3" width="22" height="8" rx="3" fill="#d97706" stroke="#14532d" stroke-width="2"/>
+                        <circle cx="16" cy="31" r="8" fill="#4ade80"/>
+                    </g>
+                    <g transform="translate(320, 295)">
+                        <rect x="0" y="10" width="34" height="45" rx="8" fill="#fce7f3" stroke="#831843" stroke-width="2.5"/>
+                        <rect x="6" y="3" width="22" height="8" rx="3" fill="#d97706" stroke="#831843" stroke-width="2"/>
+                        <circle cx="17" cy="34" r="9" fill="#f472b6"/>
+                    </g>
+                `;
+            } else if (emotion === 'confused') {
+                sceneDecorations = `
+                    <!-- Hilos de colores enredados alrededor del monstruito -->
+                    <path d="M90 160 C40 120, 350 90, 310 180 C280 240, 60 220, 110 280 C160 330, 330 290, 290 230" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M315 140 C360 190, 50 170, 95 245 C130 300, 320 260, 270 190" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M105 120 C180 70, 290 120, 285 210 C280 290, 85 270, 120 190" fill="none" stroke="#f87171" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M130 270 C70 210, 240 100, 305 160" fill="none" stroke="#4ade80" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M260 110 C190 150, 120 260, 230 295" fill="none" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+                    <!-- Signos de interrogación flotando -->
+                    <text x="72" y="105" font-family="Fredoka" font-size="34" font-weight="bold" fill="#7e22ce">?</text>
+                    <text x="310" y="95" font-family="Fredoka" font-size="30" font-weight="bold" fill="#2563eb">?</text>
+                `;
+            } else if (emotion === 'joy') {
+                monsterPoseClass = 'anim-jump';
+                sceneDecorations = `
+                    <!-- Sol radiante y estrellas doradas -->
+                    <circle cx="80" cy="75" r="32" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+                    <g stroke="#eab308" stroke-width="4" stroke-linecap="round">
+                        <line x1="80" y1="28" x2="80" y2="36"/>
+                        <line x1="80" y1="114" x2="80" y2="122"/>
+                        <line x1="33" y1="75" x2="41" y2="75"/>
+                        <line x1="119" y1="75" x2="127" y2="75"/>
+                        <line x1="47" y1="42" x2="53" y2="48"/>
+                        <line x1="107" y1="102" x2="113" y2="108"/>
+                        <line x1="113" y1="42" x2="107" y2="48"/>
+                        <line x1="53" y1="102" x2="47" y2="108"/>
+                    </g>
+                    <!-- Estrellitas brillantes -->
+                    <path d="M315 65 L322 82 L340 85 L326 97 L330 115 L315 105 L300 115 L304 97 L290 85 L308 82 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                    <path d="M335 180 L339 190 L350 192 L342 199 L344 210 L335 204 L326 210 L328 199 L320 192 L331 190 Z" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+                    <path d="M65 200 L69 210 L80 212 L72 219 L74 230 L65 224 L56 230 L58 219 L50 212 L61 210 Z" fill="#fde047" stroke="#eab308" stroke-width="2"/>
+                `;
+            } else if (emotion === 'sadness') {
+                sceneDecorations = `
+                    <!-- Nube suave con gotitas de lluvia -->
+                    <path d="M135 72 C135 55, 155 45, 172 52 C182 38, 212 38, 224 52 C242 46, 262 58, 260 75 C272 80, 272 98, 255 100 L140 100 C122 98, 122 78, 135 72 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/>
+                    <!-- Gotas de lluvia -->
+                    <path d="M155 112 Q150 124 155 129 Q160 124 155 112 Z" fill="#38bdf8"/>
+                    <path d="M185 118 Q180 130 185 135 Q190 130 185 118 Z" fill="#38bdf8"/>
+                    <path d="M215 112 Q210 124 215 129 Q220 124 215 112 Z" fill="#38bdf8"/>
+                    <path d="M242 118 Q237 130 242 135 Q247 130 242 118 Z" fill="#38bdf8"/>
+                    <!-- Charquito de agua abajo -->
+                    <ellipse cx="200" cy="332" rx="95" ry="14" fill="#bae6fd" opacity="0.75"/>
+                `;
+            } else if (emotion === 'anger') {
+                sceneDecorations = `
+                    <!-- Llamitas y vapor de enojo -->
+                    <path d="M105 135 Q90 110 108 95 Q105 115 120 118 Q115 132 105 135 Z" fill="#fb923c" stroke="#ea580c" stroke-width="2"/>
+                    <path d="M295 135 Q310 110 292 95 Q295 115 280 118 Q285 132 295 135 Z" fill="#fb923c" stroke="#ea580c" stroke-width="2"/>
+                    <!-- Símbolo de enojo cómico -->
+                    <path d="M275 72 L288 82 M295 65 L285 78" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M110 75 L122 85 M128 68 L118 81" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+                    <!-- Chispitas rojas -->
+                    <circle cx="80" cy="180" r="6" fill="#ef4444"/>
+                    <circle cx="322" cy="175" r="7" fill="#f97316"/>
+                `;
+            } else if (emotion === 'fear') {
+                monsterPoseClass = 'anim-shiver';
+                sceneDecorations = `
+                    <!-- Fondo nocturno suave con estrellas y linterna -->
+                    <circle cx="200" cy="195" r="145" fill="#1e293b" opacity="0.16"/>
+                    <path d="M310 65 A 22 22 0 1 0 335 90 A 18 18 0 1 1 310 65 Z" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+                    <circle cx="85" cy="80" r="3.5" fill="#fde047"/>
+                    <circle cx="120" cy="55" r="2.5" fill="#fde047"/>
+                    <circle cx="275" cy="55" r="3" fill="#fde047"/>
+                    <!-- Haz de luz de una pequeña linterna -->
+                    <polygon points="95,265 180,225 180,295" fill="#fef08a" opacity="0.55"/>
+                    <rect x="65" y="256" width="32" height="18" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="2.5"/>
+                `;
+            } else if (emotion === 'calm') {
+                sceneDecorations = `
+                    <!-- Hojas verdes suaves flotando en la brisa -->
+                    <path d="M75 95 Q95 75 115 95 Q95 115 75 95 Z" fill="#86efac" stroke="#16a34a" stroke-width="2.5"/>
+                    <path d="M290 85 Q315 65 330 90 Q305 110 290 85 Z" fill="#4ade80" stroke="#16a34a" stroke-width="2.5"/>
+                    <path d="M65 215 Q85 200 100 220 Q80 235 65 215 Z" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+                    <!-- Ondas de viento suave -->
+                    <path d="M55 150 Q95 140 125 150" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+                    <path d="M275 160 Q315 150 345 160" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+                    <!-- Colina de césped suave abajo -->
+                    <path d="M40 335 Q200 295 360 335 Z" fill="#86efac" opacity="0.7"/>
+                `;
+            } else if (emotion === 'love') {
+                sceneDecorations = `
+                    <!-- Corazones rosas flotando por todas partes -->
+                    <path d="M90 105 C90 105 65 88 65 73 C65 64 73 58 80 58 C86 58 90 63 90 67 C90 63 94 58 100 58 C107 58 115 64 115 73 C115 88 90 105 90 105 Z" fill="#fb7185" stroke="#e11d48" stroke-width="2"/>
+                    <path d="M310 95 C310 95 288 80 288 67 C288 59 295 54 301 54 C306 54 310 58 310 62 C310 58 314 54 319 54 C325 54 332 59 332 67 C332 80 310 95 310 95 Z" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+                    <path d="M70 215 C70 215 54 204 54 195 C54 189 59 185 64 185 C67 185 70 188 70 191 C70 188 73 185 76 185 C81 185 86 189 86 195 C86 204 70 215 70 215 Z" fill="#fda4af" stroke="#e11d48" stroke-width="2"/>
+                    <path d="M330 205 C330 205 314 194 314 185 C314 179 319 175 324 175 C327 175 330 178 330 181 C330 178 333 175 336 175 C341 175 346 179 346 185 C346 194 330 205 330 205 Z" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+                `;
+            }
+
+            return `
+                <svg id="monster-character" onclick="petMonster()" viewBox="0 0 400 360" class="w-full max-w-[310px] sm:max-w-[350px] md:max-w-[380px] h-auto mx-auto cursor-pointer drop-shadow-md transition-transform hover:scale-105" role="img" aria-label="Ilustración del Monstruito de las Emociones">
+                    <!-- Decoración de la escena -->
+                    ${sceneDecorations}
+
+                    <!-- Grupo animado del Monstruito -->
+                    <g class="${monsterPoseClass}">
+                        <!-- Sombra suave en el suelo -->
+                        <ellipse cx="200" cy="316" rx="68" ry="12" fill="rgba(0,0,0,0.12)"/>
+
+                        <!-- Bracitos peludos -->
+                        <path d="M128 210 Q92 195 98 228 Q104 248 134 238" fill="${p.body}" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M272 210 Q308 195 302 228 Q296 248 266 238" fill="${p.body}" stroke="${p.stroke}" stroke-width="4" stroke-linecap="round"/>
+
+                        <!-- Patitas tiernas -->
+                        <path d="M155 282 L152 310 Q152 318 166 318 L178 318 Q186 318 184 308 L180 282" fill="${p.body}" stroke="${p.stroke}" stroke-width="4"/>
+                        <path d="M245 282 L248 310 Q248 318 234 318 L222 318 Q214 318 216 308 L220 282" fill="${p.body}" stroke="${p.stroke}" stroke-width="4"/>
+
+                        <!-- Orejitas / Cuernitos suaves -->
+                        <path d="M142 132 L126 96 Q124 88 134 92 L162 118" fill="${p.body}" stroke="${p.stroke}" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M258 132 L274 96 Q276 88 266 92 L238 118" fill="${p.body}" stroke="${p.stroke}" stroke-width="4" stroke-linejoin="round"/>
+
+                        <!-- Cuerpo principal peludo (silueta orgánica con mechones tiernos) -->
+                        <path d="
+                            M 145 122
+                            Q 175 108 200 115
+                            Q 225 108 255 122
+                            Q 278 138 274 162
+                            Q 288 182 278 205
+                            Q 286 232 270 255
+                            Q 260 284 230 288
+                            Q 200 294 170 288
+                            Q 140 284 130 255
+                            Q 114 232 122 205
+                            Q 112 182 126 162
+                            Q 122 138 145 122 Z" 
+                            fill="${p.body}" stroke="${p.stroke}" stroke-width="4.5" stroke-linejoin="round"/>
+
+                        <!-- Barriguita suave -->
+                        <ellipse cx="200" cy="246" rx="46" ry="32" fill="${p.belly}" opacity="0.85"/>
+
+                        <!-- Mejillas sonrojadas -->
+                        <ellipse cx="152" cy="198" rx="12" ry="7" fill="${p.cheek}" opacity="0.65"/>
+                        <ellipse cx="248" cy="198" rx="12" ry="7" fill="${p.cheek}" opacity="0.65"/>
+
+                        <!-- Expresión facial (ojos, cejas, boca) -->
+                        ${eyesAndMouth}
+                    </g>
+                </svg>
+            `;
+        }
+
+        // Interacción divertida al tocar al monstruito
+        function petMonster() {
+            const notes = [523.25, 587.33, 659.25, 783.99, 880.00];
+            const randomNote = notes[Math.floor(Math.random() * notes.length)];
+            playMagicChime(randomNote);
+
+            const el = document.getElementById('monster-character');
+            if (el) {
+                el.style.transform = 'scale(1.08) rotate(-3deg)';
+                setTimeout(() => {
+                    el.style.transform = '';
+                }, 220);
+            }
+        }
+
+        /* =========================================================================
+           3. CONTENIDO DEL CUENTO INFANTIL (PORTADA + 7 PÁGINAS + CONTRAPORTADA)
+           ========================================================================= */
+        const storyPages = [
+            // PÁGINA 0: PORTADA
+            {
+                type: 'cover',
+                bgTint: 'bg-amber-50/70',
+                badge: 'Cuento Interactivo',
+                title: 'El Monstruo de las Emociones',
+                subtitle: 'Un viaje mágico de colores para descubrir lo que sentimos',
+                emotion: 'cover',
+                speechText: 'El Monstruo de las Emociones. Un viaje mágico de colores para descubrir lo que sentimos. ¡Pulsa empezar a leer!'
+            },
+            // PÁGINA 1: CONFUSIÓN / LÍO DE COLORES
+            {
+                type: 'story',
+                pageNum: 1,
+                emotionName: 'El lío de emociones',
+                emotionColor: 'bg-purple-100 text-purple-900 border-purple-300',
+                accentBorder: 'border-purple-300',
+                emotion: 'confused',
+                text: 'Hoy el Monstruo se ha despertado hecho un lío. Tiene todas las emociones revueltas y no sabe qué le pasa.',
+                speechText: 'Hoy el Monstruo se ha despertado hecho un lío. Tiene todas las emociones revueltas y no sabe qué le pasa.'
+            },
+            // PÁGINA 2: ALEGRÍA (AMARILLO)
+            {
+                type: 'story',
+                pageNum: 2,
+                emotionName: 'La Alegría • Amarillo',
+                emotionColor: 'bg-yellow-100 text-yellow-900 border-yellow-400',
+                accentBorder: 'border-yellow-400',
+                emotion: 'joy',
+                text: 'Cuando estás alegre, brillas como el sol y quieres saltar, reír y compartir tu luz con todos.',
+                speechText: 'Cuando estás alegre, brillas como el sol y quieres saltar, reír y compartir tu luz con todos.'
+            },
+            // PÁGINA 3: TRISTEZA (AZUL)
+            {
+                type: 'story',
+                pageNum: 3,
+                emotionName: 'La Tristeza • Azul',
+                emotionColor: 'bg-sky-100 text-sky-900 border-sky-400',
+                accentBorder: 'border-sky-400',
+                emotion: 'sadness',
+                text: 'La tristeza es suave como la lluvia. A veces dan ganas de llorar y de estar un ratito a solas.',
+                speechText: 'La tristeza es suave como la lluvia. A veces dan ganas de llorar y de estar un ratito a solas.'
+            },
+            // PÁGINA 4: RABIA / ENOJO (ROJO)
+            {
+                type: 'story',
+                pageNum: 4,
+                emotionName: 'La Rabia • Rojo',
+                emotionColor: 'bg-red-100 text-red-900 border-red-400',
+                accentBorder: 'border-red-400',
+                emotion: 'anger',
+                text: 'La rabia arde fuerte como el fuego. Cuando te enojas, sientes que todo es injusto y quieres gritar.',
+                speechText: 'La rabia arde fuerte como el fuego. Cuando te enojas, sientes que todo es injusto y quieres gritar.'
+            },
+            // PÁGINA 5: MIEDO (OSCURO / GRIS PIZARRA)
+            {
+                type: 'story',
+                pageNum: 5,
+                emotionName: 'El Miedo • Oscuro',
+                emotionColor: 'bg-slate-200 text-slate-900 border-slate-400',
+                accentBorder: 'border-slate-400',
+                emotion: 'fear',
+                text: 'El miedo es cobarde y se esconde en la oscuridad. Te hace sentir muy pequeñito.',
+                speechText: 'El miedo es cobarde y se esconde en la oscuridad. Te hace sentir muy pequeñito.'
+            },
+            // PÁGINA 6: CALMA (VERDE)
+            {
+                type: 'story',
+                pageNum: 6,
+                emotionName: 'La Calma • Verde',
+                emotionColor: 'bg-emerald-100 text-emerald-900 border-emerald-400',
+                accentBorder: 'border-emerald-400',
+                emotion: 'calm',
+                text: 'La calma es tranquila como los árboles. Respiras despacio, profundo, y todo se siente en paz.',
+                speechText: 'La calma es tranquila como los árboles. Respiras despacio, profundo, y todo se siente en paz.'
+            },
+            // PÁGINA 7: CADA EMOCIÓN EN SU FRASCO + AMOR (ROSA)
+            {
+                type: 'story',
+                pageNum: 7,
+                emotionName: '¡El Amor! • Rosa',
+                emotionColor: 'bg-pink-100 text-pink-900 border-pink-400',
+                accentBorder: 'border-pink-400',
+                emotion: 'love',
+                text: 'Ordenamos cada emoción en su frasco. Y ahora... ¿qué sientes cuando te llenas de corazones rosas? ¡Es el amor!',
+                speechText: 'Ordenamos cada emoción en su frasco. Y ahora... ¿qué sientes cuando te llenas de corazones rosas? ¡Es el amor!'
+            },
+            // PÁGINA 8: CONTRAPORTADA / JUEGO INTERACTIVO DE FRASCOS
+            {
+                type: 'interactive_end',
+                title: '¿Cómo te sientes hoy?',
+                subtitle: 'Toca un frasco mágico para ver cómo cambia el Monstruito',
+                speechText: '¿Cómo te sientes hoy? Toca un frasco mágico para ver cómo cambia el Monstruito.'
+            }
+        ];
+
+        /* =========================================================================
+           4. RENDERIZADO DE PÁGINAS Y NAVEGACIÓN INTERACTIVA
+           ========================================================================= */
+        let interactiveEmotion = 'joy';
+
+        function renderPage(direction = 'next') {
+            const container = document.getElementById('page-content');
+            const bookPage = document.getElementById('book-page');
+            const page = storyPages[currentPage];
+
+            // Reiniciar animación de transición
+            container.classList.remove('page-transition-next', 'page-transition-prev');
+            void container.offsetWidth; // Forzar reflow
+            container.classList.add(direction === 'prev' ? 'page-transition-prev' : 'page-transition-next');
+
+            // Ajustar borde del libro según emoción
+            bookPage.className = `paper-texture relative w-full rounded-[2rem] sm:rounded-[2.5rem] border-4 ${page.accentBorder || 'border-amber-200/90'} overflow-hidden min-h-[540px] sm:min-h-[580px] flex flex-col justify-between transition-colors duration-500`;
+
+            if (page.type === 'cover') {
+                container.innerHTML = `
+                    <div class="flex-grow flex flex-col items-center justify-center text-center py-2 sm:py-4">
+                        <span class="inline-block bg-amber-200/90 text-amber-950 font-title font-bold px-4 py-1.5 rounded-full text-sm sm:text-base mb-3 shadow-sm border border-amber-300">
+                            ✨ ${page.badge} ✨
+                        </span>
+                        
+                        <h1 class="font-title font-bold text-3xl sm:text-5xl md:text-6xl text-amber-950 tracking-tight leading-tight max-w-2xl mb-2 drop-shadow-sm">
+                            ${page.title}
+                        </h1>
+                        
+                        <p class="text-amber-800/90 font-bold text-base sm:text-xl max-w-xl mb-4">
+                            ${page.subtitle}
+                        </p>
+
+                        <!-- Ilustración de portada -->
+                        <div class="my-1 sm:my-2 w-full flex justify-center">
+                            ${getMonsterSVG('cover')}
+                        </div>
+
+                        <!-- Botones principales de portada -->
+                        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-4">
+                            <button onclick="nextPage()" class="kid-btn flex items-center gap-3 bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-amber-950 font-title font-bold text-xl sm:text-2xl px-8 py-4 rounded-full shadow-xl border-b-4 border-amber-700">
+                                <span>📖</span>
+                                <span>¡Empezar a leer!</span>
+                            </button>
+
+                            <button id="btn-speak" onclick="toggleSpeakPage()" class="kid-btn flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white font-title font-bold text-lg sm:text-xl px-6 py-4 rounded-full shadow-lg border-b-4 border-emerald-700">
+                                <span class="text-2xl">🔊</span>
+                                <span>Escuchar título</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (page.type === 'story') {
+                container.innerHTML = `
+                    <div class="flex-grow grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-center">
+                        
+                        <!-- Página Izquierda: Ilustración tierna -->
+                        <div class="flex flex-col items-center justify-center bg-white/60 rounded-3xl p-4 sm:p-6 border-2 border-amber-100 shadow-inner">
+                            <span class="font-title font-bold text-sm sm:text-base px-4 py-1 rounded-full border-2 ${page.emotionColor} mb-2 shadow-sm">
+                                ${page.emotionName}
+                            </span>
+                            ${getMonsterSVG(page.emotion)}
+                            <span class="text-xs text-amber-800/60 font-semibold mt-1">
+                                ✨ Toca al Monstruito para saludarlo
+                            </span>
+                        </div>
+
+                        <!-- Página Derecha: Texto grande y Botón de Lectura en Voz Alta -->
+                        <div class="flex flex-col items-center md:items-start justify-center text-center md:text-left px-1 sm:px-3">
+                            <div id="story-text-box" class="p-4 sm:p-6 transition-all duration-300">
+                                <p class="font-bold text-2xl sm:text-3xl md:text-[2rem] text-stone-800 leading-relaxed sm:leading-snug">
+                                    ${page.text}
+                                </p>
+                            </div>
+
+                            <!-- Botón grande para escuchar la página -->
+                            <div class="mt-5 sm:mt-7 w-full flex justify-center md:justify-start">
+                                <button id="btn-speak" onclick="toggleSpeakPage()" class="kid-btn flex items-center justify-center gap-3 bg-emerald-500 hover:bg-emerald-400 text-white font-title font-bold text-lg sm:text-xl px-7 py-3.5 rounded-full shadow-lg border-b-4 border-emerald-700">
+                                    <span class="text-2xl">🔊</span>
+                                    <span>Escuchar página</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+            } else if (page.type === 'interactive_end') {
+                const jars = [
+                    { id: 'joy', label: 'Alegría', color: 'bg-yellow-300 border-yellow-500 text-yellow-950', dot: 'bg-yellow-400', note: 587.33 },
+                    { id: 'sadness', label: 'Tristeza', color: 'bg-sky-200 border-sky-500 text-sky-950', dot: 'bg-sky-500', note: 440.00 },
+                    { id: 'anger', label: 'Rabia', color: 'bg-red-200 border-red-500 text-red-950', dot: 'bg-red-500', note: 392.00 },
+                    { id: 'fear', label: 'Miedo', color: 'bg-slate-300 border-slate-600 text-slate-950', dot: 'bg-slate-600', note: 349.23 },
+                    { id: 'calm', label: 'Calma', color: 'bg-emerald-200 border-emerald-500 text-emerald-950', dot: 'bg-emerald-500', note: 523.25 },
+                    { id: 'love', label: 'Amor', color: 'bg-pink-200 border-pink-500 text-pink-950', dot: 'bg-pink-500', note: 659.25 }
+                ];
+
+                container.innerHTML = `
+                    <div class="flex-grow flex flex-col items-center justify-between text-center">
+                        <div>
+                            <span class="inline-block bg-pink-200 text-pink-950 font-title font-bold px-4 py-1 rounded-full text-sm mb-1">
+                                🎉 ¡Fin del cuento! 🎉
+                            </span>
+                            <h2 class="font-title font-bold text-2xl sm:text-4xl text-amber-950">
+                                ${page.title}
+                            </h2>
+                            <p class="text-stone-700 font-bold text-base sm:text-lg mt-1">
+                                ${page.subtitle}
+                            </p>
+                        </div>
+
+                        <!-- Monstruito interactivo que cambia según el frasco tocado -->
+                        <div id="interactive-monster-slot" class="my-1 w-full flex justify-center">
+                            ${getMonsterSVG(interactiveEmotion)}
+                        </div>
+
+                        <!-- Frascos de emociones tocables -->
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3 w-full max-w-3xl my-2">
+                            ${jars.map(jar => `
+                                <button onclick="selectJarEmotion('${jar.id}', ${jar.note}, '${jar.label}')" class="kid-btn flex flex-col items-center p-2.5 sm:p-3 rounded-2xl border-b-4 shadow-md ${jar.color} ${interactiveEmotion === jar.id ? 'ring-4 ring-amber-400 scale-105' : 'opacity-90 hover:opacity-100'}">
+                                    <!-- Ícono SVG de frasco -->
+                                    <div class="w-8 h-10 sm:w-10 sm:h-12 rounded-lg bg-white/80 border-2 border-current flex flex-col items-center justify-between p-1 mb-1">
+                                        <div class="w-5 h-1.5 bg-amber-700 rounded-sm"></div>
+                                        <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full ${jar.dot}"></div>
+                                    </div>
+                                    <span class="font-title font-bold text-xs sm:text-sm">${jar.label}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Botones de cierre -->
+                        <div class="flex flex-wrap items-center justify-center gap-3 mt-3">
+                            <button id="btn-speak" onclick="toggleSpeakPage()" class="kid-btn flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white font-title font-bold text-base sm:text-lg px-5 py-3 rounded-full shadow-md border-b-4 border-emerald-700">
+                                <span class="text-xl">🔊</span>
+                                <span>Escuchar página</span>
+                            </button>
+
+                            <button onclick="goToPage(0)" class="kid-btn flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-amber-950 font-title font-bold text-base sm:text-lg px-6 py-3 rounded-full shadow-md border-b-4 border-amber-600">
+                                <span class="text-xl">🔄</span>
+                                <span>Leer otra vez</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            updateNavigationUI();
+
+            // Si la lectura automática está activada, comenzar a leer tras una breve pausa
+            const autoRead = document.getElementById('auto-read-toggle').checked;
+            if (autoRead && currentPage > 0) {
+                setTimeout(() => {
+                    toggleSpeakPage();
+                }, 450);
+            }
+        }
+
+        // Cambiar emoción en la contraportada interactiva
+        function selectJarEmotion(emotionId, freq, label) {
+            interactiveEmotion = emotionId;
+            playMagicChime(freq);
+            renderPage('next');
+            
+            // Decir el nombre de la emoción si el narrador está disponible y lectura automática activa
+            if (document.getElementById('auto-read-toggle').checked && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(`¡${label}!`);
+                u.lang = selectedVoice ? selectedVoice.lang : 'es-ES';
+                if (selectedVoice) u.voice = selectedVoice;
+                u.pitch = 1.15;
+                window.speechSynthesis.speak(u);
+            }
+        }
+
+        // Actualizar botones Inferior (Anterior, Siguiente, Indicador y Puntos)
+        function updateNavigationUI() {
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnNextText = document.getElementById('btn-next-text');
+            const indicator = document.getElementById('page-indicator');
+            const dotsContainer = document.getElementById('page-dots');
+
+            btnPrev.disabled = currentPage === 0;
+            btnNext.disabled = currentPage === storyPages.length - 1;
+
+            if (currentPage === 0) {
+                btnNextText.textContent = 'Comenzar';
+                indicator.textContent = 'Portada';
+            } else if (currentPage === storyPages.length - 1) {
+                btnNextText.textContent = 'Fin';
+                indicator.textContent = 'Juega con los frascos';
+            } else {
+                btnNextText.textContent = 'Siguiente';
+                indicator.textContent = `Página ${currentPage} de 7`;
+            }
+
+            // Renderizar puntitos de progreso
+            dotsContainer.innerHTML = storyPages.map((_, idx) => `
+                <button onclick="goToPage(${idx})" aria-label="Ir a página ${idx}" class="h-2.5 rounded-full transition-all duration-300 ${idx === currentPage ? 'w-7 bg-amber-600' : 'w-2.5 bg-amber-300 hover:bg-amber-400'}"></button>
+            `).join('');
+        }
+
+        function nextPage() {
+            if (currentPage < storyPages.length - 1) {
+                stopSpeaking();
+                playPageTurnSound();
+                currentPage++;
+                renderPage('next');
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                stopSpeaking();
+                playPageTurnSound();
+                currentPage--;
+                renderPage('prev');
+            }
+        }
+
+        function goToPage(index) {
+            if (index >= 0 && index < storyPages.length && index !== currentPage) {
+                const dir = index > currentPage ? 'next' : 'prev';
+                stopSpeaking();
+                playPageTurnSound();
+                currentPage = index;
+                renderPage(dir);
+            }
+        }
+
+        // Soporte para flechas del teclado y gestos táctiles (deslizar en tablet/móvil)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
+        });
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const bookElement = document.getElementById('book-container');
+
+        bookElement.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        bookElement.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const swipeDistance = touchEndX - touchStartX;
+            if (swipeDistance < -55) nextPage();
+            if (swipeDistance > 55) prevPage();
+        }, { passive: true });
+
+        // Inicializar libro en la portada
+        window.onload = () => {
+            renderPage('next');
+        };
+    </script>
+</body>
+</html>
